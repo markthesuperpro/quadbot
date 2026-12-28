@@ -1,0 +1,293 @@
+controller_node:
+  ros__parameters:
+    use_sim_time: false
+    cmd_timeout: 0.5
+    cmd_vel_keepalive_period: 0.033
+    # Robot velocity/acceleration limits: the controller plugins use them, and the velocity
+    # smoother enforces them on every command published (see ControllerNode).
+    robot_limits:
+      max_linear_vel: 0.6
+      min_linear_vel: -0.3
+      max_angular_vel: 1.2
+      max_linear_acc: 1.0
+      max_linear_decel: 1.0
+      max_angular_acc: 2.0
+      max_angular_decel: 2.0
+    controller_types: [rpp]
+    #~ simple:
+      #~ plugin: easynav_simple_controller/SimpleController
+      #~ look_ahead_dist: 1.0
+      #~ k_rot: 0.5
+      #~ angular_kp: 1.5
+    rpp:
+      rt_freq: 3.0
+      freq: 1.0
+      plugin: easynav_regulated_pp_controller/RegulatedPurePursuitController
+      # Area where obstacles regulate the velocity.
+      safety_margin: 0.05
+      use_dynamic_window: false
+      allow_reversing: false
+      # Lookahead
+      lookahead_dist: 0.4
+      min_lookahead_dist: 0.3
+      max_lookahead_dist: 0.9
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: false
+      # Rotate to heading
+      use_rotate_to_heading: true
+      rotate_to_heading_angular_vel: 1.2
+      rotate_to_heading_min_angle: 0.17
+      # Curvature regulation
+      use_regulated_linear_velocity_scaling: true
+      regulated_linear_scaling_min_radius: 0.9
+      regulated_linear_scaling_min_speed: 0.25
+      use_fixed_curvature_lookahead: false
+      curvature_lookahead_dist: 1.0
+      interpolate_curvature_after_goal: false
+      # Obstacle-proximity regulation (EasyNav's point-cloud based equivalent of Nav2's cost-based term)
+      use_obstacle_regulated_linear_velocity_scaling: true
+      obstacle_scaling_dist: 0.4
+      obstacle_scaling_gain: 0.8
+      robot_radius: 0.15
+      z_min_filter: 0.0
+      robot_height: 0.1
+      # Approach to goal
+      min_approach_linear_velocity: 0.05
+      approach_velocity_scaling_dist: 0.6
+      # Goal tolerances (matching the serest config: 0.1 m / 6 deg)
+      xy_goal_tolerance: 0.1
+      yaw_goal_tolerance: 0.105
+    #~ serest:
+      #~ plugin: easynav_serest_controller/SerestController
+
+      #~ # Real-time execution
+      #~ rt_freq: 3.0
+      #~ freq: 1.0
+
+      #~ # Motion
+      #~ allow_reverse: false
+      #~ v_ref: 0.6
+
+      #~ # Tracking
+      #~ #k_theta: 0.087
+      #~ #k_y: 0.6
+      #~ #k_s: 0.8
+      #~ #ell: 0.50
+      #~ v_progress_min: 0.08
+      #~ k_s_share_max: 0.5
+
+      #~ # Obstacle safety
+      #~ a_brake: 1.0
+      #~ d0_margin: 0.30
+      #~ tau_latency: 0.10
+      #~ d_hard: 0.20
+      #~ t_emerg: 0.25
+      #~ dist_search_radius: 2.0
+
+      #~ # Path smoothing
+      #~ blend_base: 0.8
+      #~ blend_k_per_v: 0.8
+      #~ kappa_max: 2.0
+
+      #~ # Curvature safety
+      #~ corner_guard_enable: true
+      #~ a_lat_soft: 1.1
+
+      #~ # Corner correction
+      #~ corner_gain_ey: 1.5
+      #~ corner_gain_eth: 0.7
+      #~ corner_gain_kappa: 0.4
+      #~ corner_min_alpha: 0.35
+      #~ corner_boost_omega: 0.1
+      #~ apex_ey_des: 0.05
+
+      #~ # Goal
+      #~ goal_pos_tol: 0.20
+      #~ goal_yaw_tol_deg: 8.0
+      #~ slow_radius: 0.75
+      #~ slow_min_speed: 0.03
+      #~ final_align_k: 1.5
+      #~ final_align_wmax: 0.45
+     
+      
+localizer_node:
+  ros__parameters:
+    use_sim_time: false
+    localizer_types: [mhamcl]
+    mhamcl:
+      plugin: easynav_mhamcl_localizer/MHAMCLLocalizer
+      rt_freq: 50.0
+      freq: 10.0
+      
+      min_height: 0.06
+      initial_pose:
+        x: 0.0
+        y: 0.5
+        yaw: 0.0
+        std_dev_xy: 0.5
+        std_dev_yaw: 0.5
+        
+      odom_key: odom
+      
+      # compute_odom_from_tf: true
+      
+      multihypothesis: true
+      max_hypotheses: 5
+      hypotheses_freq: 0.75
+      
+      max_particles: 160
+      min_particles: 30
+      particles_step: 20
+      
+      reseed_freq: 0.5
+      reseed_percentage_losers: 0.8
+      reseed_percentage_winners: 0.03
+      reseed_noise_xy: 0.05
+      reseed_noise_yaw: 0.05
+      
+      correct_max_points: 500
+      distance_perception_error: 0.05
+      
+      min_noise_xy: 0.05
+      min_noise_yaw: 0.05
+      
+      noise_translation: 0.05
+      noise_rotation: 0.1
+      noise_translation_to_rotation: 0.1
+      
+      matcher_levels: 4
+      matcher_angle_step: 0.174533
+      min_candidate_weight: 0.4
+      min_candidate_distance: 1.0
+      min_candidate_angle: 0.12
+      new_hypothesis_std_xy: 0.1
+      new_hypothesis_std_yaw: 0.15
+      low_q_hypo_threshold: 0.25
+      very_low_q_hypo_threshold: 0.1
+      hypo_merge_distance: 0.3
+      hypo_merge_angle: 0.2
+      good_hypo_threshold: 0.6
+      min_hypo_diff_winner: 0.20
+
+maps_manager_node:
+  ros__parameters:
+    use_sim_time: false
+    map_types: [costmap]
+    costmap:
+      freq: 10.0
+      plugin: easynav_costmap_maps_manager/CostmapMapsManager
+      package: quadbot
+      map_path_file: maps/rdk_x5.yaml
+      filters: [obstacles, inflation]
+      obstacles:
+        plugin: easynav_costmap_maps_manager/CostmapMapsManager/ObstaclesFilter
+      inflation:
+        plugin: easynav_costmap_maps_manager/CostmapMapsManager/InflationFilter
+        inflation_radius: 0.05
+        cost_scaling_factor: 5.0 #10.0
+
+planner_node:
+  ros__parameters:
+    use_sim_time: false
+    planner_types: [simple]
+    simple:
+      freq: 0.5
+      plugin: easynav_costmap_planner/CostmapPlanner
+      cost_factor: 10.0
+      inflation_penalty: 10.0
+      heuristic_scale: 0.85
+      continuous_replan: true
+
+sensors_node:
+  ros__parameters:
+    use_sim_time: false
+    forget_time: 0.5
+    sensors: [laser1]
+    laser1:
+      topic: /scan_stamped
+      type: sensor_msgs/msg/LaserScan
+
+system_node:
+  ros__parameters:
+    # The robot's shape, shared by every component (collision checking, inflation, recovery...).
+    rt_freq: 100.0
+    freq: 30.0
+    robot_geometry:
+      radius: 0.15
+      inscribed_radius: 0.15
+      height: 0.1
+    use_sim_time: false
+    use_real_time: true
+    position_tolerance: 0.15
+    angle_tolerance: 0.1
+    height_tolerance: 10000.0
+    update_frequency: 5.0
+    safety:
+      max_pose_age: 3.0
+
+recovery_node:
+  ros__parameters:
+    use_sim_time: false
+    # Recovery system: a RecoveryManagerBase plugin, with its own parameters below it (for the
+    # diagnostic one: safety reflexes, evaluators, mitigations and their arbitration).
+    recovery_manager:
+      plugin: easynav_diagnostic_recovery/DiagnosticRecoveryManager
+      # Level-0 safety reflex: stops the robot on imminent collision, checked every RT cycle
+      # whoever produced cmd_vel (controller or mitigation). See docs/recoveries_easynav.md.
+      #~ safety_reflex_types: [collision]
+      collision:
+        plugin: easynav_diagnostic_recovery/CollisionSafetyReflex
+        debug_markers: false
+        downsample_leaf_size: 0.05
+        brake_acc: 0.5
+        safety_margin: 0.05
+        z_min_filter: 0.0
+      #~ # Level-1 recovery (see docs/recoveries_easynav.md). Evaluators diagnose; mitigations are
+      #~ # tried in priority order (lower first) for each ERROR diagnostic they can handle:
+      #~ #   specific movement fixes (10) -> terminate EasyNav on a miswired graph (100)
+      #~ #   -> wait for a human (1000) -> cancel the mission (2000).
+      evaluator_types: [controller_stuck, obstacle_close]
+      controller_stuck:
+        plugin: easynav_diagnostic_recovery/ControllerStuckEvaluator
+        freq: 5.0
+        linear_velocity_threshold: 0.02
+        progress_distance_threshold: 0.05
+        stuck_time_threshold: 5.0
+      obstacle_close:
+        plugin: easynav_diagnostic_recovery/ObstacleTooCloseEvaluator
+        safe_distance: 0.01
+        debounce_duration: 0.3      # ...for this long (s)
+      mitigation_types: [retreat, rotate, human_assistance, cancel_mission]
+      retreat:
+        plugin: easynav_diagnostic_recovery/SafeRetreatRecovery
+        priority: 10
+        safe_distance: 0.25          # > obstacle_close.safe_distance, so it does not re-trigger
+        retreat_speed: 0.12
+        min_clearance: 0.07
+      #~ advance:
+        #~ plugin: easynav_diagnostic_recovery/AdvanceRecovery
+        #~ priority: 20
+        #~ advance_distance: 0.15
+        #~ advance_speed: 0.12
+        #~ escalate_after: 8.0        # s of repeated advances before giving up to the next rung
+        #~ episode_gap: 5.0
+      rotate:
+        plugin: easynav_diagnostic_recovery/RotateRecovery
+        
+        priority: 30
+        
+        angle: 6.283185
+        angular_speed: 0.35
+        
+        settle_time: 0.5
+        timeout: 0.0
+        episode_gap: 30.0
+        
+        hardware_ids: [planner]
+      human_assistance:
+        plugin: easynav_diagnostic_recovery/HumanAssistanceRecovery
+        priority: 1000
+        timeout: 0.0
+      cancel_mission:
+        plugin: easynav_diagnostic_recovery/CancelMissionRecovery
+        priority: 2000
