@@ -1,0 +1,8 @@
+patrolling_node:
+  ros__parameters:
+    use_sim_time: false
+    frame_id: map
+    waypoints: [wp1, wp2, wp3, wp4]
+    wp1: [-0.55578, 0.331145, -0.654862]
+    wp2: [0.00101093, -0.287801, -2.79442]
+    wp3: [-0.716995, -0.431437, 1.42214]
