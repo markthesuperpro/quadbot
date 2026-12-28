@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<robot name="robot">
+  <material name="yellow"><color rgba="1 1 0.162029 1"/></material>
+  <material name="black"><color rgba="0 0 0 1"/></material>
+
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual>
+      <geometry><box size="0.1 0.1 0.1"/></geometry>
+      <material name="yellow"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.125 0.125 0.125"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="0.001666667" ixy="0" ixz="0"
+               iyy="0.001666667" iyz="0" izz="0.001666667"/>
+    </inertial>
+  </link>
+
+  <link name="cylinder1">
+    <visual>
+      <geometry><cylinder radius="0.05" length="0.05"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.05" length="0.06"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="0.000833333" ixy="0" ixz="0"
+               iyy="0.000833333" iyz="0" izz="0.00125"/>
+    </inertial>
+  </link>
+
+  <link name="cylinder2">
+    <visual>
+      <geometry><cylinder radius="0.05" length="0.05"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.05" length="0.06"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="0.000833333" ixy="0" ixz="0"
+               iyy="0.000833333" iyz="0" izz="0.00125"/>
+    </inertial>
+  </link>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.1" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_link_to_cylinder1" type="continuous">
+    <parent link="base_link"/>
+    <child link="cylinder1"/>
+    <origin xyz="0 0.075 -0.05" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="base_link_to_cylinder2" type="continuous">
+    <parent link="base_link"/>
+    <child link="cylinder2"/>
+    <origin xyz="0 -0.075 -0.05" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="base_link_to_laser_frame" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_frame"/>
+    <origin xyz="0 0 0.075" rpy="0 0 0"/>
+  </joint>
+
+  <link name="laser_frame">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.015" length="0.05"/></geometry>
+      <material name="cylinder0-material">
+        <color rgba="0.05286064701616471 0.033104766565152086 0.014443843592229466 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.075"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1"/>
+      <inertia ixx="0.000264583" ixy="0" ixz="0"
+               iyy="0.000264583" iyz="0" izz="0.0001125"/>
+    </inertial>
+  </link>
+</robot>
